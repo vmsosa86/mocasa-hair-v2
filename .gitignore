@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+._*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Runtime data (NEVER commit)
+storage/*.json
+storage/ratelimits/
+
+# Logs
+*.log
+error_log
+
+# Environment
+.env
+.env.local
+config.local.php
+
+# PHP temp
+*.bak
+*.tmp
+*.orig
