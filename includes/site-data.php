@@ -228,7 +228,7 @@ function mocasaDefaults(): array
       'kicker' => 'Miami • FUE • Free Consultation',
       'title' => "Restore Your Hair.\nRestore Your Confidence.",
       'body' => 'Hair and beard transplant consultations in Miami, Florida. Chat with our team on WhatsApp and get answers fast.',
-      'image' => '/assets/img/hero.png',
+      'image' => '/assets/img/hero.webp',
       'alt' => 'Hair and beard transplant consultation in Miami',
       'bullets' => [
         'Advanced FUE techniques for natural-looking results.',
@@ -494,6 +494,19 @@ function mocasaSaveSiteContent(array $content): bool
   return mocasaWriteJsonFile(mocasaSiteContentPath(), $content);
 }
 
+function mocasaGalleryOrder(array $content): array
+{
+  $order = $content['gallery_order'] ?? [];
+  return is_array($order) ? array_values(array_filter(array_map('strval', $order))) : [];
+}
+
+function mocasaSaveGalleryOrder(array $order): bool
+{
+  $content = mocasaLoadSiteContent();
+  $content['gallery_order'] = array_values(array_filter(array_map('basename', $order)));
+  return mocasaSaveSiteContent($content);
+}
+
 function mocasaAdminExists(): bool
 {
   $auth = mocasaReadJsonFile(mocasaAdminAuthPath());
@@ -599,7 +612,7 @@ function mocasaIsGeneratedVariantBasename(string $basename): bool
   return (bool) preg_match('/-\d+w\.webp$/i', $basename);
 }
 
-function mocasaListBeforeAfterImages(): array
+function mocasaListBeforeAfterImages(?array $order = null): array
 {
   $files = glob(mocasaBeforeAfterDir() . '/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', GLOB_BRACE);
   $items = [];
@@ -609,6 +622,13 @@ function mocasaListBeforeAfterImages(): array
       $items[] = $basename;
     }
   }
+
+  if (!empty($order)) {
+    $ordered = array_values(array_intersect($order, $items));
+    $rest = array_values(array_diff($items, $ordered));
+    return array_merge($ordered, $rest);
+  }
+
   sort($items);
   return $items;
 }

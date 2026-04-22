@@ -1,0 +1,25 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="96" y1="84" x2="1070" y2="570" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EDF3F8"/>
+      <stop offset="1" stop-color="#D9E3EC"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="138" y1="120" x2="954" y2="550" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1F4F6B"/>
+      <stop offset="1" stop-color="#365E78"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="36" fill="url(#bg)"/>
+  <rect x="72" y="70" width="1056" height="490" rx="34" fill="white"/>
+  <rect x="120" y="118" width="420" height="394" rx="30" fill="url(#accent)"/>
+  <circle cx="268" cy="268" r="114" fill="rgba(255,255,255,0.08)"/>
+  <rect x="178" y="176" width="180" height="180" rx="36" fill="rgba(255,255,255,0.12)"/>
+  <path d="M220 216H314V244H272V326H244V244H220V216Z" fill="white"/>
+  <path d="M340 216H366V326H340V216Z" fill="white"/>
+  <text x="170" y="418" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" letter-spacing="0.14em">MIAMI • FUE • TRAVEL SUPPORT</text>
+  <text x="596" y="196" fill="#365E78" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="0.14em">MOCASA HAIR TRANSPLANT</text>
+  <text x="596" y="286" fill="#132538" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700">Hair &amp; Beard</text>
+  <text x="596" y="356" fill="#132538" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700">Transplants with</text>
+  <text x="596" y="426" fill="#132538" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700">Natural Results</text>
+  <text x="596" y="488" fill="#5C6574" font-family="Arial, Helvetica, sans-serif" font-size="28">Curly and Afro hair planning • Beard restoration • Airport-friendly location</text>
+</svg>

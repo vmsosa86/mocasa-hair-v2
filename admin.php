@@ -97,10 +97,19 @@ if (mocasaAdminAuthenticated() && $requestMethod === 'POST') {
     } else {
       $error = 'Could not delete image.';
     }
+  } elseif ($action === 'reorder_gallery') {
+    $raw = (string) ($_POST['gallery_order'] ?? '');
+    $order = array_filter(array_map('trim', explode(',', $raw)));
+    if (mocasaSaveGalleryOrder(array_values($order))) {
+      $message = 'Gallery order saved.';
+      $content = mocasaLoadSiteContent();
+    } else {
+      $error = 'Could not save gallery order.';
+    }
   }
 }
 
-$beforeAfterImages = mocasaListBeforeAfterImages();
+$beforeAfterImages = mocasaListBeforeAfterImages(mocasaGalleryOrder($content));
 $adminReady = mocasaAdminExists();
 $adminAuthed = mocasaAdminAuthenticated();
 $heroBulletsText = implode("\n", $content['hero']['bullets'] ?? []);
@@ -1021,15 +1030,25 @@ $publicContactEmail = $content['contact_email'] ?? mocasaPrimaryEmail((string) (
             <div class="section-kicker">Asset Manager</div>
             <h2>Before / After Library</h2>
           </div>
-          <div class="muted-box">Delete only unused images. Featured items must be reassigned before removal.</div>
+          <div class="muted-box">Drag to reorder. Delete only unused images.</div>
         </div>
-        <div class="gallery-grid">
+
+        <!-- Reorder form -->
+        <form method="post" id="reorder-form" style="margin-bottom:16px;">
+          <input type="hidden" name="action" value="reorder_gallery" />
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(mocasaAdminCsrfToken()) ?>" />
+          <input type="hidden" name="gallery_order" id="gallery-order-input" value="<?= htmlspecialchars(implode(',', $beforeAfterImages)) ?>" />
+          <button class="btn btn-primary" type="submit" id="save-order-btn" style="display:none;">💾 Save Order</button>
+        </form>
+
+        <div class="gallery-grid" id="gallery-sortable">
           <?php foreach ($beforeAfterImages as $image):
             $imagePath = '/assets/img/before-after/' . $image;
             $imageVariants = mocasaBuildGalleryVariants($imagePath);
             $imagePreview = $imageVariants[480] ?? $imagePath;
           ?>
-            <div class="card">
+            <div class="card" draggable="true" data-file="<?= htmlspecialchars($image) ?>" style="cursor:grab;">
+              <div style="background:rgba(192,192,192,.06);display:flex;align-items:center;justify-content:center;padding:6px 0;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;user-select:none;">⠿ drag</div>
               <img src="<?= htmlspecialchars($imagePreview) ?>" alt="<?= htmlspecialchars(mocasaGalleryImageAlt($image)) ?>" />
               <div class="card-body">
                 <div class="small" style="word-break:break-word; margin-bottom:10px;"><?= htmlspecialchars($image) ?></div>
@@ -1044,6 +1063,38 @@ $publicContactEmail = $content['contact_email'] ?? mocasaPrimaryEmail((string) (
           <?php endforeach; ?>
         </div>
       </section>
+
+      <script>
+      (function(){
+        const grid = document.getElementById('gallery-sortable');
+        const orderInput = document.getElementById('gallery-order-input');
+        const saveBtn = document.getElementById('save-order-btn');
+        let dragged = null;
+
+        grid.addEventListener('dragstart', e => {
+          dragged = e.target.closest('[draggable]');
+          setTimeout(() => dragged.style.opacity = '0.4', 0);
+        });
+        grid.addEventListener('dragend', e => {
+          dragged.style.opacity = '';
+          dragged = null;
+        });
+        grid.addEventListener('dragover', e => {
+          e.preventDefault();
+          const target = e.target.closest('[draggable]');
+          if (!target || target === dragged) return;
+          const rect = target.getBoundingClientRect();
+          const after = e.clientX > rect.left + rect.width / 2;
+          grid.insertBefore(dragged, after ? target.nextSibling : target);
+        });
+        grid.addEventListener('drop', e => {
+          e.preventDefault();
+          const order = [...grid.querySelectorAll('[data-file]')].map(el => el.dataset.file);
+          orderInput.value = order.join(',');
+          saveBtn.style.display = 'inline-flex';
+        });
+      })();
+      </script>
       </main>
       </div>
     <?php endif; ?>

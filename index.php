@@ -46,7 +46,7 @@ foreach ($featuredShots as $shot) {
 
 // Gallery items (excluding featured)
 $galleryItems = [];
-foreach (mocasaListBeforeAfterImages() as $basename) {
+foreach (mocasaListBeforeAfterImages(mocasaGalleryOrder($cfg)) as $basename) {
   if (in_array($basename, $featuredFilenames, true)) continue;
   $publicPath = '/assets/img/before-after/' . $basename;
   $variants = mocasaBuildGalleryVariants($publicPath);
@@ -289,16 +289,16 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     img{max-width:100%;display:block}
 
     /* NAV */
-    nav{position:fixed;top:0;width:100%;z-index:100;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,.9),transparent);backdrop-filter:blur(4px);transition:background .3s}
+    nav{position:fixed;top:0;width:100%;z-index:100;padding:4px 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,.9),transparent);backdrop-filter:blur(4px);transition:background .3s}
     nav.scrolled{background:rgba(0,0,0,.95);border-bottom:1px solid var(--border)}
-    .nav-logo{height:46px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+    .nav-logo{height:120px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
     .nav-right{display:flex;gap:12px;align-items:center}
     .nav-cta{background:var(--silver);color:#000;padding:10px 22px;font-size:.78rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:.3s;border-radius:2px}
     .nav-cta:hover{background:var(--silver-light)}
 
     /* HERO */
     .hero{position:relative;height:100vh;min-height:680px;display:flex;align-items:center;overflow:hidden}
-    .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.35)}
+    .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.7)}
     .hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.75) 0%,rgba(10,10,10,.4) 100%)}
     .hero-content{position:relative;z-index:2;padding:0 8%;max-width:820px}
     .hero-badge{display:inline-block;border:1px solid var(--silver);color:var(--silver);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;padding:6px 16px;margin-bottom:28px}
@@ -438,14 +438,39 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     .sticky-cta-btns{display:flex;gap:10px}
     .sticky-cta .btn-primary,.sticky-cta .btn-secondary{padding:10px 20px;font-size:.7rem}
 
+    /* LIGHTBOX */
+    #lightbox{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
+    #lightbox.open{opacity:1;pointer-events:all}
+    #lightbox-img{max-width:90vw;max-height:88vh;object-fit:contain;border:1px solid rgba(255,255,255,.08);display:block;transition:opacity .2s ease}
+    #lightbox-img.loading{opacity:0}
+    #lightbox-close{position:fixed;top:20px;right:24px;color:#fff;font-size:2rem;cursor:pointer;line-height:1;opacity:.7;transition:opacity .2s;background:none;border:none;font-family:inherit}
+    #lightbox-close:hover{opacity:1}
+    #lightbox-prev,#lightbox-next{position:fixed;top:50%;transform:translateY(-50%);color:#fff;font-size:2rem;cursor:pointer;opacity:.5;transition:opacity .2s;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:14px 18px;line-height:1}
+    #lightbox-prev{left:16px}#lightbox-next{right:16px}
+    #lightbox-prev:hover,#lightbox-next:hover{opacity:1;background:rgba(255,255,255,.1)}
+    #lightbox-counter{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:var(--silver);font-size:.72rem;letter-spacing:2px;text-transform:uppercase}
+    @media(max-width:600px){#lightbox-prev{left:4px}#lightbox-next{right:4px}#lightbox-img{max-width:96vw}}
+
+    /* CURSOR */
+    body{cursor:none}
+    #cur-dot{position:fixed;width:8px;height:8px;background:var(--silver);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:difference}
+    #cur-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(192,192,192,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s}
+    a:hover~#cur-dot,button:hover~#cur-dot{width:14px;height:14px}
+    @media(hover:none){body{cursor:auto}#cur-dot,#cur-ring{display:none}}
+
+    /* HERO STAGGER */
+    .hero-badge,.hero h1,.hero p,.hero-bullets,.hero-btns{opacity:0;transform:translateY(22px)}
+
     /* REVEAL ANIMATIONS */
-    .reveal{animation:liftFade .7s ease both}
-    .reveal-d1{animation-delay:.08s}
-    .reveal-d2{animation-delay:.16s}
+    .reveal-up{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .reveal-up.visible{opacity:1;transform:translateY(0)}
     @keyframes liftFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
     @media(prefers-reduced-motion:reduce){
       html{scroll-behavior:auto}
-      .reveal,.reveal-d1,.reveal-d2{animation:none}
+      body{cursor:auto}
+      #cur-dot,#cur-ring{display:none}
+      .hero-badge,.hero h1,.hero p,.hero-bullets,.hero-btns{opacity:1;transform:none}
+      .reveal-up{opacity:1;transform:none;transition:none}
       .ba-item img,.video-card,.why-card,.process-card{transition:none}
     }
 
@@ -464,8 +489,8 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
       .section{padding:70px 6%}
     }
     @media(max-width:600px){
-      nav{padding:14px 5%}
-      .nav-logo{height:38px}
+      nav{padding:2px 5%}
+      .nav-logo{height:116px}
       .nav-cta{padding:8px 16px;font-size:.7rem}
       .hero{min-height:560px}
       .hero-content{padding:0 6%}
@@ -480,6 +505,15 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
   </style>
 </head>
 <body>
+<div id="lightbox">
+  <button id="lightbox-close" aria-label="Close">✕</button>
+  <button id="lightbox-prev" aria-label="Previous">‹</button>
+  <img id="lightbox-img" src="" alt="" />
+  <button id="lightbox-next" aria-label="Next">›</button>
+  <div id="lightbox-counter"></div>
+</div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
 
 <!-- NAV -->
 <nav id="mainNav">
@@ -585,9 +619,14 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
   <?php endif; ?>
 
   <?php if (!empty($galleryItems)): ?>
-    <div class="gallery-grid">
+    <div style="display:flex;align-items:center;gap:16px;margin:32px 0 24px;">
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+      <span style="font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--silver);white-space:nowrap;">More Results</span>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+    <div class="gallery-grid" id="lightbox-gallery">
       <?php foreach (array_slice($galleryItems, 0, 8) as $item): ?>
-        <a class="ba-item" href="<?= htmlspecialchars($item['full']) ?>" target="_blank" rel="noopener">
+        <div class="ba-item lb-trigger" data-full="<?= htmlspecialchars($item['full']) ?>" data-alt="<?= htmlspecialchars($item['alt']) ?>" style="cursor:zoom-in;">
           <img
             src="<?= htmlspecialchars($item['src']) ?>"
             alt="<?= htmlspecialchars($item['alt']) ?>"
@@ -596,7 +635,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
             loading="lazy"
             decoding="async"
           />
-        </a>
+        </div>
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
@@ -820,7 +859,85 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 <?php endif; ?>
 
 <script>
-// FAQ accordion
+// ── Lightbox ─────────────────────────────────────────────
+(function(){
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  const counter = document.getElementById('lightbox-counter');
+  const items = [...document.querySelectorAll('.lb-trigger')];
+  let current = 0;
+
+  function show(i){
+    current = (i + items.length) % items.length;
+    const full = items[current].dataset.full;
+    const alt  = items[current].dataset.alt;
+    img.classList.add('loading');
+    const tmp = new Image();
+    tmp.onload = () => { img.src = full; img.alt = alt; img.classList.remove('loading'); };
+    tmp.src = full;
+    counter.textContent = (current+1) + ' / ' + items.length;
+  }
+
+  function open(i){ show(i); lb.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ lb.classList.remove('open'); document.body.style.overflow=''; }
+
+  items.forEach((el,i) => el.addEventListener('click', ()=> open(i)));
+  document.getElementById('lightbox-close').addEventListener('click', close);
+  document.getElementById('lightbox-prev').addEventListener('click', ()=> show(current-1));
+  document.getElementById('lightbox-next').addEventListener('click', ()=> show(current+1));
+  lb.addEventListener('click', e=>{ if(e.target===lb) close(); });
+  document.addEventListener('keydown', e=>{
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    if(e.key==='ArrowLeft') show(current-1);
+    if(e.key==='ArrowRight') show(current+1);
+  });
+})();
+
+// ── Cursor ──────────────────────────────────────────────
+const dot  = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let rx=0, ry=0, mx=0, my=0;
+document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+(function loopRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(loopRing);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ dot.style.width='14px'; dot.style.height='14px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.borderColor='rgba(192,192,192,.8)'; });
+  el.addEventListener('mouseleave',()=>{ dot.style.width='8px'; dot.style.height='8px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.borderColor='rgba(192,192,192,.5)'; });
+});
+
+// ── Hero stagger ─────────────────────────────────────────
+(function heroIn(){
+  const els = ['.hero-badge','hero h1','.hero p','.hero-bullets','.hero-btns'];
+  const nodes = [
+    document.querySelector('.hero-badge'),
+    document.querySelector('.hero h1'),
+    document.querySelector('.hero p'),
+    document.querySelector('.hero-bullets'),
+    document.querySelector('.hero-btns'),
+  ].filter(Boolean);
+  nodes.forEach((el,i)=>{
+    el.style.transition=`opacity .7s ease ${.15+i*.14}s, transform .7s ease ${.15+i*.14}s`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      el.style.opacity='1'; el.style.transform='translateY(0)';
+    }));
+  });
+})();
+
+// ── Scroll reveals ───────────────────────────────────────
+const revealObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+},{threshold:.12});
+document.querySelectorAll('.stat,.process-card,.why-card,.video-card,.ba-item,.faq-item,.contact-detail').forEach((el,i)=>{
+  el.classList.add('reveal-up');
+  el.style.transitionDelay=(i%4)*.08+'s';
+  revealObs.observe(el);
+});
+
+// ── FAQ accordion ────────────────────────────────────────
 document.querySelectorAll('.faq-item').forEach(item=>{
   item.querySelector('.faq-q').addEventListener('click',()=>{
     const isOpen=item.classList.contains('open');
@@ -828,11 +945,11 @@ document.querySelectorAll('.faq-item').forEach(item=>{
     if(!isOpen) item.classList.add('open');
   });
 });
-// Nav scroll effect
+
+// ── Nav scroll ───────────────────────────────────────────
 const nav=document.getElementById('mainNav');
 window.addEventListener('scroll',()=>{
-  if(window.scrollY>50) nav.classList.add('scrolled');
-  else nav.classList.remove('scrolled');
+  nav.classList.toggle('scrolled',window.scrollY>50);
 });
 </script>
 </body>
