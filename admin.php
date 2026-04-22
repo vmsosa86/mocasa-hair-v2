@@ -542,6 +542,7 @@ $publicContactEmail = $content['contact_email'] ?? mocasaPrimaryEmail((string) (
             <a href="#stats-section">Stats Bar</a>
             <a href="#process-section">Process Steps</a>
             <a href="#why-choose">Why Choose Us</a>
+            <a href="#non-surgical">Non-Surgical</a>
             <a href="#videos-section">Videos</a>
             <a href="#featured-section">Featured Shots</a>
             <a href="#hero-media">Hero &amp; Media</a>
@@ -857,6 +858,32 @@ $publicContactEmail = $content['contact_email'] ?? mocasaPrimaryEmail((string) (
                 </div>
               </div>
             <?php endfor; ?>
+          </div>
+        </section>
+
+        <!-- NON-SURGICAL -->
+        <section class="panel" id="non-surgical">
+          <div class="section-title">
+            <div>
+              <div class="section-kicker">Non-Surgical Treatments</div>
+              <h2>Beyond the Transplant Section</h2>
+            </div>
+          </div>
+          <div>
+            <label>Subheading / Label</label>
+            <input type="text" name="non_surgical_subheading" value="<?= htmlspecialchars($content['non_surgical']['subheading'] ?? 'Complete Hair Restoration') ?>" maxlength="200" />
+          </div>
+          <div>
+            <label>Section Heading</label>
+            <input type="text" name="non_surgical_heading" value="<?= htmlspecialchars($content['non_surgical']['heading'] ?? 'Beyond the Transplant') ?>" maxlength="120" />
+          </div>
+          <div>
+            <label>Body Text</label>
+            <textarea name="non_surgical_body" maxlength="600"><?= htmlspecialchars($content['non_surgical']['body'] ?? '') ?></textarea>
+          </div>
+          <div>
+            <label>Bullet Points <small style="color:#666">(one per line)</small></label>
+            <textarea name="non_surgical_items" rows="7" maxlength="1200"><?= htmlspecialchars(implode("\n", $content['non_surgical']['items'] ?? [])) ?></textarea>
           </div>
         </section>
 

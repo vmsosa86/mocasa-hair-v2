@@ -289,6 +289,19 @@ function mocasaDefaults(): array
         ],
       ],
     ],
+    'non_surgical' => [
+      'heading' => 'Beyond the Transplant',
+      'subheading' => 'Complete Hair Restoration',
+      'body' => 'Not every patient requires a hair transplant. At Mocasa Wellness Center, we specialize in personalized hair restoration plans tailored to each individual, combining surgical and non-surgical options to achieve the best possible results.',
+      'image' => '/assets/img/consultation-scalp-exam.webp',
+      'items' => [
+        'Advanced non-surgical treatments to strengthen and restore hair',
+        'PRP therapy to support natural hair growth',
+        'Medical-grade prescriptions when appropriate',
+        'Professional hair care products and supplements',
+        'Preventative treatments to slow hair loss and maintain results',
+      ],
+    ],
     'videos' => [
       'heading' => 'See it in action',
       'subheading' => 'Patient testimonials and procedure overviews.',
@@ -1294,6 +1307,12 @@ function mocasaSanitizeSiteContent(array $post, array $existing): array
     ];
   }
   $content['featured_shots'] = $featuredShots;
+
+  // Non-surgical section
+  $content['non_surgical']['heading']    = mb_substr(trim((string) ($post['non_surgical_heading']    ?? ($content['non_surgical']['heading']    ?? ''))), 0, 120);
+  $content['non_surgical']['subheading'] = mb_substr(trim((string) ($post['non_surgical_subheading'] ?? ($content['non_surgical']['subheading'] ?? ''))), 0, 200);
+  $content['non_surgical']['body']       = mb_substr(trim((string) ($post['non_surgical_body']       ?? ($content['non_surgical']['body']       ?? ''))), 0, 600);
+  $content['non_surgical']['items']      = mocasaNormalizeLines((string) ($post['non_surgical_items'] ?? implode("\n", $content['non_surgical']['items'] ?? [])));
 
   return $content;
 }

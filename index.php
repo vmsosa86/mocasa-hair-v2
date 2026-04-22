@@ -110,6 +110,9 @@ $schemaBlocks = [
     'email' => $cfg['contact_email'],
     'areaServed' => ['Miami', 'South Florida'],
     'medicalSpecialty' => ['Hair Restoration', 'Beard Restoration'],
+    'hasMap' => 'https://maps.google.com/?q=Mocasa+Hair+Transplant+Miami',
+    'currenciesAccepted' => 'USD',
+    'paymentAccepted' => 'Cash, Credit Card, Financing',
   ],
   [
     '@context' => 'https://schema.org',
@@ -118,6 +121,32 @@ $schemaBlocks = [
     'alternateName' => $cfg['tagline'],
     'url' => $canonicalUrl,
     'inLanguage' => 'en-US',
+  ],
+  [
+    '@context' => 'https://schema.org',
+    '@type' => 'Service',
+    'serviceType' => 'Hair Transplant',
+    'name' => 'FUE Hair Transplant Miami',
+    'description' => 'Minimally invasive follicular unit extraction (FUE) hair transplant performed by specialist surgeons at Mocasa Hair Transplant in Miami, FL.',
+    'provider' => [
+      '@type' => 'MedicalClinic',
+      'name' => $cfg['site_name'],
+      'url' => $canonicalUrl,
+    ],
+    'areaServed' => [
+      '@type' => 'City',
+      'name' => 'Miami',
+    ],
+    'hasOfferCatalog' => [
+      '@type' => 'OfferCatalog',
+      'name' => 'Hair Restoration Services',
+      'itemListElement' => [
+        ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'FUE Hair Transplant']],
+        ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'Beard Transplant']],
+        ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'PRP Therapy']],
+        ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'Non-Surgical Hair Restoration']],
+      ],
+    ],
   ],
   [
     '@context' => 'https://schema.org',
@@ -219,12 +248,17 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title><?= $title ?></title>
   <meta name="description" content="<?= $desc ?>" />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl) ?>" />
   <meta property="og:title" content="<?= $title ?>" />
   <meta property="og:description" content="<?= $desc ?>" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl) ?>" />
   <meta property="og:image" content="<?= htmlspecialchars($absoluteOgImage) ?>" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="<?= htmlspecialchars($cfg['site_name']) ?>" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="<?= $title ?>" />
   <meta name="twitter:description" content="<?= $desc ?>" />
@@ -233,14 +267,16 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     <meta name="google-site-verification" content="<?= htmlspecialchars($cfg['meta']['google_site_verification']) ?>" />
   <?php endif; ?>
 
-  <link rel="icon" href="/assets/img/logo-mocasa-metal.png" />
+  <link rel="icon" type="image/png" href="/assets/img/logo-mocasa-metal.png" />
+  <link rel="apple-touch-icon" href="/assets/img/logo-mocasa-metal.png" />
   <?php if ($heroImageSrc !== ''): ?>
     <link rel="preload" as="image" href="<?= htmlspecialchars($heroImageSrc) ?>"<?= $heroSrcset !== '' ? ' imagesrcset="' . htmlspecialchars($heroSrcset) . '" imagesizes="100vw"' : '' ?> />
   <?php endif; ?>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"></noscript>
 
   <?php if (preg_match('/^G-[A-Z0-9]+$/', (string) ($cfg['meta']['google_analytics_id'] ?? ''))): ?>
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($cfg['meta']['google_analytics_id']) ?>"></script>
@@ -373,6 +409,18 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     .why-card:hover{border-top-color:var(--silver);background:#1c1c1e}
     .why-card h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:12px;color:#fff}
     .why-card p{color:#888;font-size:.88rem;line-height:1.8}
+
+    /* Non-surgical */
+    .ns-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+    .ns-image-wrap{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:4/5}
+    .ns-image-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+    .ns-image-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(192,192,192,.08) 0%,transparent 60%);pointer-events:none}
+    .ns-body p{color:#888;font-size:.95rem;line-height:1.9;margin-bottom:28px}
+    .ns-list{list-style:none;padding:0;margin:0 0 36px}
+    .ns-list li{display:flex;align-items:flex-start;gap:14px;color:#bbb;font-size:.9rem;line-height:1.7;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+    .ns-list li:first-child{border-top:1px solid rgba(255,255,255,.06)}
+    .ns-list li::before{content:'—';color:var(--silver);flex-shrink:0;margin-top:2px}
+    @media(max-width:768px){.ns-grid{grid-template-columns:1fr;gap:40px}.ns-image-wrap{aspect-ratio:16/9}}
 
     /* FAQ */
     .faq-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:70px;align-items:start}
@@ -517,7 +565,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 
 <!-- NAV -->
 <nav id="mainNav">
-  <a href="/"><img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?> logo" class="nav-logo" /></a>
+  <a href="/"><img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?> logo" class="nav-logo" width="818" height="713" /></a>
   <div class="nav-right">
     <a href="<?= htmlspecialchars($waLink) ?>" class="nav-cta" target="_blank" rel="noopener">Free Consultation</a>
   </div>
@@ -606,6 +654,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
             alt="<?= htmlspecialchars($shot['alt']) ?>"
             <?= $shot['srcset'] !== '' ? 'srcset="' . htmlspecialchars($shot['srcset']) . '"' : '' ?>
             sizes="(min-width: 980px) 33vw, 100vw"
+            width="640" height="640"
             loading="lazy"
             decoding="async"
           />
@@ -632,6 +681,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
             alt="<?= htmlspecialchars($item['alt']) ?>"
             <?= $item['srcset'] !== '' ? 'srcset="' . htmlspecialchars($item['srcset']) . '"' : '' ?>
             sizes="(min-width: 980px) 25vw, 50vw"
+            width="640" height="640"
             loading="lazy"
             decoding="async"
           />
@@ -702,6 +752,44 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
         <p><?= htmlspecialchars($item['body'] ?? '') ?></p>
       </div>
     <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- NON-SURGICAL -->
+<?php $ns = $cfg['non_surgical'] ?? []; ?>
+<?php if (!empty($ns['heading'])): ?>
+<section class="section section-alt" id="non-surgical">
+  <div class="ns-grid">
+    <div class="ns-image-wrap">
+      <?php
+        $nsImg = $ns['image'] ?? '/assets/img/consultation-scalp-exam.webp';
+        $nsAlt = 'Hair restoration consultation at Mocasa';
+        $nsWebp = htmlspecialchars(preg_replace('/\.(png|jpe?g)$/i', '.webp', $nsImg) ?? $nsImg);
+        $nsSrc  = htmlspecialchars($nsImg);
+      ?>
+      <picture>
+        <source type="image/webp" srcset="<?= $nsWebp ?>">
+        <img src="<?= $nsSrc ?>" alt="<?= htmlspecialchars($nsAlt) ?>" loading="lazy" width="1200" height="1490">
+      </picture>
+    </div>
+    <div class="ns-body">
+      <div class="section-label"><?= htmlspecialchars($ns['subheading'] ?? 'Complete Hair Restoration') ?></div>
+      <h2 class="section-title"><?= htmlspecialchars($ns['heading']) ?></h2>
+      <div class="gold-line"></div>
+      <?php if (!empty($ns['body'])): ?>
+        <p><?= nl2br(htmlspecialchars($ns['body'])) ?></p>
+      <?php endif; ?>
+      <?php $nsItems = array_filter(is_array($ns['items']) ? $ns['items'] : []); ?>
+      <?php if (!empty($nsItems)): ?>
+        <ul class="ns-list">
+          <?php foreach ($nsItems as $item): ?>
+            <li><?= htmlspecialchars($item) ?></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+      <a href="<?= htmlspecialchars($waLink) ?>" class="btn-primary" target="_blank" rel="noopener">Free Consultation</a>
+    </div>
   </div>
 </section>
 <?php endif; ?>
@@ -831,7 +919,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 
 <!-- FOOTER -->
 <footer>
-  <img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?>" class="footer-logo" />
+  <img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?>" class="footer-logo" width="818" height="713" loading="lazy" />
   <div class="footer-copy">© <?= date('Y') ?> · <?= htmlspecialchars($cfg['site_name']) ?> · Miami, Florida</div>
   <div class="footer-links">
     <a href="/privacy.php">Privacy Policy</a>
@@ -931,7 +1019,7 @@ document.querySelectorAll('a,button').forEach(el=>{
 const revealObs = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
 },{threshold:.12});
-document.querySelectorAll('.stat,.process-card,.why-card,.video-card,.ba-item,.faq-item,.contact-detail').forEach((el,i)=>{
+document.querySelectorAll('.stat,.process-card,.why-card,.video-card,.ba-item,.faq-item,.contact-detail,.ns-image-wrap,.ns-body').forEach((el,i)=>{
   el.classList.add('reveal-up');
   el.style.transitionDelay=(i%4)*.08+'s';
   revealObs.observe(el);
