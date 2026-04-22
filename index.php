@@ -327,7 +327,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     /* NAV */
     nav{position:fixed;top:0;width:100%;z-index:100;padding:4px 5%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,.9),transparent);backdrop-filter:blur(4px);transition:background .3s}
     nav.scrolled{background:rgba(0,0,0,.95);border-bottom:1px solid var(--border)}
-    .nav-logo{height:120px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+    .nav-logo{height:120px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
     .nav-right{display:flex;gap:12px;align-items:center}
     .nav-cta{background:var(--silver);color:#000;padding:10px 22px;font-size:.78rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:.3s;border-radius:2px}
     .nav-cta:hover{background:var(--silver-light)}
@@ -468,7 +468,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 
     /* FOOTER */
     footer{background:var(--dark);border-top:1px solid var(--border);padding:36px 8%;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-    .footer-logo{height:38px}
+    .footer-logo{height:38px;width:auto}
     .footer-copy{font-size:.75rem;color:var(--muted)}
     .footer-links{display:flex;gap:22px}
     .footer-links a{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;transition:.3s}
