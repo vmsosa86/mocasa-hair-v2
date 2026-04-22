@@ -399,6 +399,11 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     .video-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:100%;color:var(--muted)}
     .video-placeholder .play-btn{width:60px;height:60px;border:2px solid var(--silver);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--silver);font-size:1.3rem}
     .video-placeholder span{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:#666}
+    .yt-facade{position:absolute;inset:0;cursor:pointer;background:#000}
+    .yt-facade img{width:100%;height:100%;object-fit:cover;opacity:.75;transition:opacity .3s}
+    .yt-facade:hover img{opacity:.9}
+    .yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;background:rgba(0,0,0,.7);border:2px solid rgba(192,192,192,.7);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--silver);font-size:1.4rem;transition:.3s;pointer-events:none}
+    .yt-facade:hover .yt-play{background:rgba(192,192,192,.15);border-color:#fff;color:#fff;transform:translate(-50%,-50%) scale(1.08)}
     .video-meta{padding:20px 22px}
     .video-meta h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:#fff;margin-bottom:6px}
     .video-meta p{font-size:.82rem;color:var(--muted)}
@@ -464,7 +469,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     .form-status.success{background:rgba(34,197,94,.1);color:#86efac;border-color:rgba(34,197,94,.3)}
     .form-status.error{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.3)}
     .form-status.warn{background:rgba(250,204,21,.08);color:#fde047;border-color:rgba(250,204,21,.3)}
-    .form-note{font-size:.72rem;color:var(--muted);margin-top:10px;line-height:1.6}
+    .form-note{font-size:.72rem;color:#999;margin-top:10px;line-height:1.6}
 
     /* FOOTER */
     footer{background:var(--dark);border-top:1px solid var(--border);padding:36px 8%;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
@@ -556,7 +561,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 <div id="lightbox">
   <button id="lightbox-close" aria-label="Close">✕</button>
   <button id="lightbox-prev" aria-label="Previous">‹</button>
-  <img id="lightbox-img" src="" alt="" />
+  <img id="lightbox-img" src="" alt="" width="1280" height="1280" />
   <button id="lightbox-next" aria-label="Next">›</button>
   <div id="lightbox-counter"></div>
 </div>
@@ -565,7 +570,12 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 
 <!-- NAV -->
 <nav id="mainNav">
-  <a href="/"><img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?> logo" class="nav-logo" width="818" height="713" /></a>
+  <a href="/">
+    <picture>
+      <source type="image/webp" srcset="/assets/img/logo-mocasa-metal.webp">
+      <img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?> logo" class="nav-logo" width="400" height="349" fetchpriority="high" />
+    </picture>
+  </a>
   <div class="nav-right">
     <a href="<?= htmlspecialchars($waLink) ?>" class="nav-cta" target="_blank" rel="noopener">Free Consultation</a>
   </div>
@@ -711,13 +721,10 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
       <div class="video-card">
         <div class="video-frame">
           <?php if ($video['youtube_id'] !== ''): ?>
-            <iframe
-              src="https://www.youtube.com/embed/<?= htmlspecialchars($video['youtube_id']) ?>?rel=0"
-              title="<?= htmlspecialchars($video['title']) ?>"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div class="yt-facade" data-ytid="<?= htmlspecialchars($video['youtube_id']) ?>" title="<?= htmlspecialchars($video['title']) ?>">
+              <img src="https://i.ytimg.com/vi/<?= htmlspecialchars($video['youtube_id']) ?>/hqdefault.jpg" alt="<?= htmlspecialchars($video['title']) ?>" width="480" height="360" loading="lazy" decoding="async">
+              <div class="yt-play">▶</div>
+            </div>
           <?php else: ?>
             <div class="video-placeholder">
               <div class="play-btn">▶</div>
@@ -919,7 +926,10 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 
 <!-- FOOTER -->
 <footer>
-  <img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?>" class="footer-logo" width="818" height="713" loading="lazy" />
+  <picture>
+    <source type="image/webp" srcset="/assets/img/logo-mocasa-metal.webp">
+    <img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?>" class="footer-logo" width="400" height="349" loading="lazy" />
+  </picture>
   <div class="footer-copy">© <?= date('Y') ?> · <?= htmlspecialchars($cfg['site_name']) ?> · Miami, Florida</div>
   <div class="footer-links">
     <a href="/privacy.php">Privacy Policy</a>
@@ -982,20 +992,22 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
   });
 })();
 
-// ── Cursor ──────────────────────────────────────────────
-const dot  = document.getElementById('cur-dot');
-const ring = document.getElementById('cur-ring');
-let rx=0, ry=0, mx=0, my=0;
-document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
-(function loopRing(){
-  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
-  ring.style.left=rx+'px'; ring.style.top=ry+'px';
-  requestAnimationFrame(loopRing);
-})();
-document.querySelectorAll('a,button').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{ dot.style.width='14px'; dot.style.height='14px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.borderColor='rgba(192,192,192,.8)'; });
-  el.addEventListener('mouseleave',()=>{ dot.style.width='8px'; dot.style.height='8px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.borderColor='rgba(192,192,192,.5)'; });
-});
+// ── Cursor (mouse-only devices) ──────────────────────────
+if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const dot  = document.getElementById('cur-dot');
+  const ring = document.getElementById('cur-ring');
+  let rx=0, ry=0, mx=0, my=0;
+  document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+  (function loopRing(){
+    rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(loopRing);
+  })();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ dot.style.width='14px'; dot.style.height='14px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.borderColor='rgba(192,192,192,.8)'; });
+    el.addEventListener('mouseleave',()=>{ dot.style.width='8px'; dot.style.height='8px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.borderColor='rgba(192,192,192,.5)'; });
+  });
+}
 
 // ── Hero stagger ─────────────────────────────────────────
 (function heroIn(){
@@ -1038,6 +1050,22 @@ document.querySelectorAll('.faq-item').forEach(item=>{
 const nav=document.getElementById('mainNav');
 window.addEventListener('scroll',()=>{
   nav.classList.toggle('scrolled',window.scrollY>50);
+});
+
+// ── YouTube facade ───────────────────────────────────────
+document.querySelectorAll('.yt-facade').forEach(facade=>{
+  facade.addEventListener('click',()=>{
+    const id=facade.dataset.ytid;
+    const title=facade.getAttribute('title')||'';
+    const iframe=document.createElement('iframe');
+    iframe.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1`;
+    iframe.title=title;
+    iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen=true;
+    iframe.referrerPolicy='strict-origin-when-cross-origin';
+    iframe.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+    facade.replaceWith(iframe);
+  },{once:true});
 });
 </script>
 </body>
