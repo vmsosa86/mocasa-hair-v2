@@ -320,7 +320,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
       --border:rgba(255,255,255,.08);
     }
     html{scroll-behavior:smooth}
-    body{background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.6}
+    body{background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.6;padding-bottom:84px}
     a{color:inherit;text-decoration:none}
     img{max-width:100%;display:block}
 
