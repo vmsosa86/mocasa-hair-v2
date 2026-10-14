@@ -475,6 +475,9 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     footer{background:var(--dark);border-top:1px solid var(--border);padding:36px 8%;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
     .footer-logo{height:38px;width:auto}
     .footer-copy{font-size:.75rem;color:var(--muted)}
+    .footer-credit{display:block;margin-top:4px}
+    .footer-credit a{transition:.3s}
+    .footer-credit a:hover{color:var(--silver)}
     .footer-links{display:flex;gap:22px}
     .footer-links a{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;transition:.3s}
     .footer-links a:hover{color:var(--silver)}
@@ -930,7 +933,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
     <source type="image/webp" srcset="/assets/img/logo-mocasa-metal.webp">
     <img src="/assets/img/logo-mocasa-metal.png" alt="<?= htmlspecialchars($cfg['site_name']) ?>" class="footer-logo" width="400" height="349" loading="lazy" />
   </picture>
-  <div class="footer-copy">© <?= date('Y') ?> · <?= htmlspecialchars($cfg['site_name']) ?> · Miami, Florida</div>
+  <div class="footer-copy">© <?= date('Y') ?> · <?= htmlspecialchars($cfg['site_name']) ?> · Miami, Florida<span class="footer-credit">Website by <a href="https://sosatechsolutions.com/" target="_blank" rel="noopener">Sosa Tech Solutions</a></span></div>
   <div class="footer-links">
     <a href="/privacy.php">Privacy Policy</a>
     <a href="#faq">FAQ</a>

@@ -96,6 +96,9 @@ $phoneDigits = preg_replace('/[^0-9+]/', '', (string) ($cfg['phone_display'] ?? 
       border-top:1px solid var(--border);
       background:var(--dark2);
     }
+    .footer-credit{display:block;margin-top:4px}
+    .footer-credit a{color:inherit}
+    .footer-credit a:hover{color:var(--silver-light)}
     @media(max-width:600px){
       .card{padding:28px 20px}
       .container{padding:40px 20px}
@@ -153,7 +156,7 @@ $phoneDigits = preg_replace('/[^0-9+]/', '', (string) ($cfg['phone_display'] ?? 
 </div>
 
 <footer>
-  <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($cfg['site_name']) ?>. All rights reserved.</p>
+  <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($cfg['site_name']) ?>. All rights reserved.<span class="footer-credit">Website by <a href="https://sosatechsolutions.com/" target="_blank" rel="noopener">Sosa Tech Solutions</a></span></p>
 </footer>
 
 </body>
