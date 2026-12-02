@@ -223,6 +223,13 @@ function mocasaDefaults(): array
       'google_site_verification' => '',
       'google_analytics_id' => '',
       'facebook_pixel_id' => '',
+      // Google Ads conversion tracking (account 652-148-5350). Public values, shown in page source.
+      'google_ads_id' => 'AW-17043856651',
+      'google_ads_labels' => [
+        'form' => 'BkciCJ7u_cMdEIu6kr8_',
+        'whatsapp' => 'eFvNCJnv_cMdEIu6kr8_',
+        'call' => 'B0eSCJzv_cMdEIu6kr8_',
+      ],
     ],
     'hero' => [
       'kicker' => 'Miami • FUE • Free Consultation',
