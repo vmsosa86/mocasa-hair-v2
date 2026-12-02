@@ -175,6 +175,7 @@ $old = ['name' => '', 'phone' => '', 'message' => ''];
 
 // FORM HANDLER (same security stack as before)
 $formStatus = '';
+$leadSent = false; // true only for a real lead email, never for silently dropped spam
 if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
   $name = trim((string) ($_POST['name'] ?? ''));
   $phone = trim((string) ($_POST['phone'] ?? ''));
@@ -236,6 +237,7 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
         $subject = "New Lead: {$safeName}";
         $body = "Name: {$safeName}\nPhone: {$safePhone}\nIP: {$ip}\nPage: {$canonicalUrl}\n---\n{$safeMessage}";
         $formStatus = mocasaSendLeadEmail($cfg, $subject, $body) ? 'success' : 'error';
+        $leadSent = ($formStatus === 'success');
       }
     }
   }
@@ -278,13 +280,31 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"></noscript>
 
-  <?php if (preg_match('/^G-[A-Z0-9]+$/', (string) ($cfg['meta']['google_analytics_id'] ?? ''))): ?>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($cfg['meta']['google_analytics_id']) ?>"></script>
+  <?php
+    $gaId = (string) ($cfg['meta']['google_analytics_id'] ?? '');
+    $gaId = preg_match('/^G-[A-Z0-9]+$/', $gaId) ? $gaId : '';
+    $adsId = (string) ($cfg['meta']['google_ads_id'] ?? '');
+    $adsId = preg_match('/^AW-\d{6,20}$/', $adsId) ? $adsId : '';
+    $adsSendTo = [];
+    if ($adsId !== '') {
+      foreach ((array) ($cfg['meta']['google_ads_labels'] ?? []) as $adsKey => $adsLabel) {
+        if (preg_match('/^[A-Za-z0-9_-]{6,60}$/', (string) $adsLabel)) {
+          $adsSendTo[(string) $adsKey] = $adsId . '/' . $adsLabel;
+        }
+      }
+    }
+    $gtagLoaderId = $gaId !== '' ? $gaId : $adsId;
+  ?>
+  <?php if ($gtagLoaderId !== ''): ?>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($gtagLoaderId) ?>"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
       gtag('js', new Date());
-      gtag('config', '<?= htmlspecialchars($cfg['meta']['google_analytics_id']) ?>');
+      <?php if ($gaId !== ''): ?>gtag('config', '<?= htmlspecialchars($gaId) ?>');<?php endif; ?>
+
+      <?php if ($adsId !== ''): ?>gtag('config', '<?= htmlspecialchars($adsId) ?>');<?php endif; ?>
+
     </script>
   <?php endif; ?>
 
@@ -957,6 +977,27 @@ if ($requestMethod === 'POST' && isset($_POST['contact_form'])) {
 
 <?php if (preg_match('/^\d{5,20}$/', (string) ($cfg['meta']['facebook_pixel_id'] ?? ''))): ?>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=<?= htmlspecialchars($cfg['meta']['facebook_pixel_id']) ?>&ev=PageView&noscript=1" alt="" /></noscript>
+<?php endif; ?>
+
+<?php if ($adsSendTo !== []): ?>
+<script>
+// ── Google Ads conversions: WhatsApp clicks, call clicks, quote form ──
+(function(){
+  var sendTo = <?= json_encode($adsSendTo, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+  function fire(key){
+    if (sendTo[key] && typeof gtag === 'function') gtag('event', 'conversion', {send_to: sendTo[key]});
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('https://wa.me/') === 0) fire('whatsapp');
+    else if (href.indexOf('tel:') === 0) fire('call');
+  }, true);
+  <?php if ($leadSent): ?>fire('form');<?php endif; ?>
+
+})();
+</script>
 <?php endif; ?>
 
 <script>

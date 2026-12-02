@@ -139,7 +139,7 @@ $phoneDigits = preg_replace('/[^0-9+]/', '', (string) ($cfg['phone_display'] ?? 
     <p>We implement reasonable security measures to maintain the safety of your personal information. However, please be aware that no method of transmission over the internet is 100% secure.</p>
 
     <h2>Third-Party Services</h2>
-    <p>We may use third-party tools (like WhatsApp, Google Analytics, or YouTube embeds) to facilitate our services. These third parties have their own privacy policies governing how they use data.</p>
+    <p>We may use third-party tools (like WhatsApp, Google Analytics, Google Ads conversion measurement, or YouTube embeds) to facilitate our services. These third parties have their own privacy policies governing how they use data.</p>
 
     <h2>Contact Us</h2>
     <p>If you have any questions about this Privacy Policy, please contact us at:</p>
